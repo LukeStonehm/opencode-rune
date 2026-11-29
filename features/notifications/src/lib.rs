@@ -30,8 +30,6 @@ pub use opencode_runtime::{NotifyKind, NotifyKind as Kind, NotifyKinds, NotifyKi
 pub const CAP: usize = 40;
 /// Permission requests already posted, so a repeated `permission.asked` doesn't post twice.
 const ASKED: usize = 500;
-#[cfg(target_os = "linux")]
-const PLASMA_SETTINGS: &str = "settings";
 
 /// One notification to post: what it says and the session a click opens.
 #[derive(Clone, Debug, PartialEq)]
@@ -490,13 +488,6 @@ pub fn poll(host: &mut dyn NotificationsHost, tx: &mut Tx) -> bool {
     }
     let mut opened = false;
     for mut click in actions::take(host) {
-        #[cfg(target_os = "linux")]
-        if click.action() == Some(PLASMA_SETTINGS) {
-            host.activate_window(click.activation_token());
-            host.open_notification_settings(tx);
-            opened = true;
-            continue;
-        }
         if click.get("kind") == Some("extension") {
             let ext_id = click.get("ext_id").unwrap_or("").to_owned();
             let notif_id = click.get("ext_notif_id").unwrap_or("").to_owned();
@@ -555,24 +546,6 @@ fn connect_system(host: &dyn NotificationsHost) {
 
 struct System;
 
-fn post_system(n: rune_notify::Notification) -> bool {
-    // A portable AppImage may have no installed desktop entry. Plasma otherwise files it
-    // under "@other", excluded from history by default. Its reserved "settings" action
-    // marks the sender as configurable and opens our own notification preferences.
-    #[cfg(target_os = "linux")]
-    let n = if std::env::var("XDG_CURRENT_DESKTOP")
-        .is_ok_and(|desktops| desktops.split(':').any(|d| d.eq_ignore_ascii_case("KDE")))
-    {
-        n.action(
-            PLASMA_SETTINGS,
-            opencode_i18n::t!("settings.tab.notifications"),
-        )
-    } else {
-        n
-    };
-    rune_notify::post(&n)
-}
-
 impl Sink for System {
     fn focused(&self) -> bool {
         rune_notify::app_focused()
@@ -584,11 +557,7 @@ impl Sink for System {
             .info("session", &note.session)
             .info("server", server)
             .info("window", &note.window);
-        let n = match &note.ask {
-            Some(ask) => actions::buttons(n, ask),
-            None => n,
-        };
-        post_system(n);
+        rune_notify::post(&note.ask.as_ref().map_or(n.clone(), |ask| actions::buttons(n, ask)));
     }
 
     fn remove(&mut self, id: &str) {
@@ -600,7 +569,7 @@ impl Sink for System {
         for &(k, v) in info {
             n = n.info(k, v);
         }
-        post_system(n)
+        rune_notify::post(&n)
     }
 }
 

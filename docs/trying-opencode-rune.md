@@ -13,6 +13,18 @@
 
 On macOS and Windows, the `dev` app checks `https://anoma.ly/release` 10 seconds after launch and once an hour. When a new `dev` build is published (checked every six hours when app files changed, publishing all 14 targets), the app downloads and verifies the update in the background and switches to it on your next restart; Linux uses manual downloads. Opening the browser pane (`⌃⌘B` on macOS, `Ctrl+Alt+B` on Windows/Linux) downloads the Browser Engine sidecar from `https://anoma.ly/release` without GitHub sign-in (where published). The app also fetches it on its own once it has been idle for 30 seconds (throttled, and resumed if cut short), so the pane usually opens without a wait. Turn that off in **Settings › Download browser in the background**.
 
+### Optional: integrate a Linux AppImage with your desktop
+
+The DEB and RPM install `opencode-rune.desktop`. KDE uses that launcher to identify Rune in Notification Settings and apply its history preference. A standalone AppImage installs nothing; without a launcher Plasma applies the **Other Applications** preference.
+
+To opt in, make sure `~/.local/bin` is on your **desktop session's** `PATH`, then run the [integration helper](../apps/desktop/scripts/integrate-appimage.sh) with your executable AppImage:
+
+```sh
+bash integrate-appimage.sh "/path/to/OpenCode-Rune.AppImage"
+```
+
+The helper copies the image to `~/.local/bin/opencode-rune` and installs the packaged launcher and icon under `${XDG_DATA_HOME:-$HOME/.local/share}`. You can move or delete the download afterward. It leaves existing launchers, executables and notification preferences alone. To update a copy you installed this way, replace that executable with the new executable AppImage. To uninstall or switch to a distribution package, remove the copy, `applications/opencode-rune.desktop`, and `icons/hicolor/512x512/apps/opencode-rune.png` under the data directory if the helper installed them.
+
 ## 2. Try a pull request side by side
 
 Every open pull request in `anomalyco/opencode-rune` that touches the desktop app posts a comment with links to a macOS Apple Silicon `.dmg` (`OpenCode-Rune-PR-<N>-macos-arm64.dmg`) and unsigned Windows setups (`OpenCode-Rune-PR-<N>-windows-x64-setup.exe`, `OpenCode-Rune-PR-<N>-windows-arm64-setup.exe`).

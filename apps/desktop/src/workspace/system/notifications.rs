@@ -156,16 +156,6 @@ impl NotificationsHost for App {
         self.open(session_id, tx);
     }
 
-    #[cfg(target_os = "linux")]
-    fn open_notification_settings(&mut self, tx: &mut Tx) {
-        let page = crate::settings::pages::Page::Notifications;
-        if self.settings_open() {
-            self.open_settings_page(page, tx);
-        } else {
-            opencode_feature_settings::open_settings_tx(self, page, tx);
-        }
-    }
-
     fn reply_permission_or_question(&mut self, request_id: &str, reply: NotificationReply<'_>) {
         match reply {
             NotificationReply::Permission(decision) => self.reply_permission(request_id, decision),

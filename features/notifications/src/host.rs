@@ -122,9 +122,6 @@ pub trait NotificationsHost: opencode_kernel::AppEnv {
     fn open_session_from_notification(&mut self, server: &ServerKey, session_id: &str, tx: &mut Tx) {
         let _ = (server, session_id, tx);
     }
-    /// Opens the app's notification preferences from Plasma's configure action.
-    #[cfg(target_os = "linux")]
-    fn open_notification_settings(&mut self, _tx: &mut Tx) {}
     /// Submits an inline permission decision or question/form reply triggered from a toast button.
     fn reply_permission_or_question(&mut self, request_id: &str, reply: NotificationReply<'_>) {
         let _ = (request_id, reply);
